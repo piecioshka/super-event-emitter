@@ -40,6 +40,9 @@ function isFunction(arg: unknown): arg is () => void {
     return typeof arg === "function";
 }
 
+// Only these exact names receive every event.
+const WILDCARD_NAMES = ["all", "*"];
+
 /**
  * Add an event listener. Note that this method is not part of the EventEmitter
  */
@@ -50,7 +53,7 @@ function registerListener(
     fn: MyEvent["fn"],
     run: MyEvent["run"],
     ctx: MyEvent["ctx"]
-): void {
+): MyEvent {
     assert(isString(name), `SuperEventEmitter#${label}: name is not a string`);
     assert(isFunction(fn), `SuperEventEmitter#${label}: fn is not a function`);
 
@@ -58,7 +61,9 @@ function registerListener(
     ctx = ctx || this;
 
     // Push to private lists of listeners.
-    this._listeners.push({ name, fn, run, ctx });
+    const listener = { name, fn, run, ctx };
+    this._listeners.push(listener);
+    return listener;
 }
 
 export class SuperEventEmitter {
@@ -89,14 +94,21 @@ export class SuperEventEmitter {
         fn: MyEvent["fn"],
         ctx: MyEvent["ctx"] = this
     ) => {
-        const self = this;
+        // Remove exactly this registration (not other listeners with the same
+        // `fn`) before running it, so an emit from inside `fn` cannot re-run it.
+        const onceHandler = (...args: Parameters<MyEvent["fn"]>) => {
+            this._listeners = this._listeners.filter((item) => item !== listener);
+            fn.apply(ctx, args);
+        };
 
-        function onceHandler(name: string, payload: any) {
-            fn.call(ctx, name, payload);
-            self.off(name, fn);
-        }
-
-        registerListener.call(this, "once", name, fn, onceHandler, ctx);
+        const listener = registerListener.call(
+            this,
+            "once",
+            name,
+            fn,
+            onceHandler,
+            ctx
+        );
 
         return this;
     };
@@ -135,15 +147,11 @@ export class SuperEventEmitter {
         assert(isString(name), "SuperEventEmitter#emit: name is not a string");
 
         this._listeners.forEach(function (event) {
-            if (event.name === name) {
-                event.run.call(event.ctx, payload);
-            }
-
-            // Special behaviour for wildcard - invoke each event handler.
-            const isWildcard = /^all|\*$/.test(event.name);
-
-            if (isWildcard) {
+            // Wildcard listeners get every event, with its name first.
+            if (WILDCARD_NAMES.includes(event.name)) {
                 event.run.call(event.ctx, name, payload);
+            } else if (event.name === name) {
+                event.run.call(event.ctx, payload);
             }
         });
 
@@ -169,5 +177,3 @@ export class SuperEventEmitter {
 
     static VERSION = "$VERSION$";
 }
-
-const a: keyof typeof SuperEventEmitter = "mixin";

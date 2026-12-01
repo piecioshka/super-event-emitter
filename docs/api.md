@@ -34,7 +34,7 @@ instance.emit('something', { foo: 1 });
 
 ## `once( name: string, fn: Function, ctx?: Object )`
 
-The same as `on` but, after triggered event, destroy all listeners
+The same as `on`, but the listener is removed after its first call (other listeners stay registered)
 
 Example:
 

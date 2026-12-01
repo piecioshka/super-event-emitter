@@ -186,6 +186,24 @@ describe("SuperEventEmitter", function () {
                 entity.emit("something-on", { name: "iPhone" });
             });
 
+            it("should treat only exact `all` and `*` as wildcards", function () {
+                const allDone = jest.fn();
+                const fooStar = jest.fn();
+                entity.on("allDone", allDone);
+                entity.on("foo*", fooStar);
+                entity.emit("something", 1);
+
+                expect(allDone).not.toHaveBeenCalled();
+                expect(fooStar).not.toHaveBeenCalled();
+            });
+
+            it('should call an "all" listener once when "all" is emitted', function () {
+                entity.on("all", noop);
+                entity.emit("all", 1);
+
+                expect(noop).toHaveBeenCalledTimes(1);
+            });
+
             it("should allow chaining onces", function () {
                 entity.on("foo", noop).on("foo", noop);
                 entity.emit("foo");
@@ -248,6 +266,56 @@ describe("SuperEventEmitter", function () {
                 );
 
                 entity.emit("something-once", { name: "iPad" });
+            });
+
+            it("should run only once when emitted with a payload", function () {
+                entity.once("foo", noop);
+                entity.emit("foo", { a: 1 });
+                entity.emit("foo", { a: 2 });
+
+                expect(noop).toHaveBeenCalledTimes(1);
+                expect(noop).toHaveBeenCalledWith({ a: 1 });
+                expect(entity._listeners.length).toBe(0);
+            });
+
+            it("should not remove listeners of other events", function () {
+                const other = jest.fn();
+                entity.on("bar", other);
+                entity.once("foo", noop);
+                entity.emit("foo");
+                entity.emit("bar");
+
+                expect(other).toHaveBeenCalledTimes(1);
+                expect(entity._listeners.length).toBe(1);
+            });
+
+            it("should keep a regular listener registered with the same function", function () {
+                entity.on("foo", noop);
+                entity.once("foo", noop);
+                entity.emit("foo");
+                entity.emit("foo");
+
+                expect(noop).toHaveBeenCalledTimes(3);
+            });
+
+            it("should run a wildcard listener only once", function () {
+                entity.once("*", noop);
+                entity.emit("foo", 1);
+                entity.emit("bar", 2);
+
+                expect(noop).toHaveBeenCalledTimes(1);
+                expect(noop).toHaveBeenCalledWith("foo", 1);
+                expect(entity._listeners.length).toBe(0);
+            });
+
+            it("should not run again when the listener emits the same event", function () {
+                entity.once("foo", () => {
+                    noop();
+                    entity.emit("foo");
+                });
+                entity.emit("foo");
+
+                expect(noop).toHaveBeenCalledTimes(1);
             });
 
             it("should not remove listeners list", function () {
