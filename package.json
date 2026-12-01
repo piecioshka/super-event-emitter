@@ -16,7 +16,8 @@
     "test:watch": "jest --watch",
     "coverage": "jest --coverage",
     "version": "npm run build:prod",
-    "postversion": "auto-changelog && git add CHANGELOG.md && git commit --amend --no-edit --no-verify && git tag -f v$npm_package_version"
+    "postversion": "auto-changelog && git add CHANGELOG.md && git commit --amend --no-edit --no-verify && git tag -f v$npm_package_version",
+    "prepack": "npm run build"
   },
   "auto-changelog": {
     "commitLimit": false,
