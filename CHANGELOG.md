@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. Dates are displayed in UTC.
 
+#### [v5.0.4](https://github.com/piecioshka/super-event-emitter/compare/v5.0.3...v5.0.4)
+
+> 1 December 2026
+
+- ci: bump GitHub Actions to v4 [`#29`](https://github.com/piecioshka/super-event-emitter/pull/29)
+- chore: use https for license link [`#28`](https://github.com/piecioshka/super-event-emitter/pull/28)
+- chore: add MIT license [`#27`](https://github.com/piecioshka/super-event-emitter/pull/27)
+- chore: set .nvmrc to lts/hydrogen [`#26`](https://github.com/piecioshka/super-event-emitter/pull/26)
+- fix(ci): sync package-lock.json with auto-changelog 2.6.0 bump [`0c72fbf`](https://github.com/piecioshka/super-event-emitter/commit/0c72fbf0c6f789c026015823cc3627386d50ff8a)
+- chore: unify auto-changelog setup across packages [`4c73659`](https://github.com/piecioshka/super-event-emitter/commit/4c736593e47110f641cb13eb289134d7d87ea67b)
+- Update changelog [`9ed0ad7`](https://github.com/piecioshka/super-event-emitter/commit/9ed0ad727846dd46646b12c663e5b361b0236a1e)
+- fix: run once() listeners only once and match wildcards exactly [`12f74a6`](https://github.com/piecioshka/super-event-emitter/commit/12f74a66b20dde2c6578d7b41b3fa475ab210987)
+- Update changelog template [`405c7c4`](https://github.com/piecioshka/super-event-emitter/commit/405c7c4b87b8f07ceaa15fdeeab7e2d5d3c220e4)
+- ci: test on Node 20/22/24, bump actions, add concurrency and job timeout [`b09041b`](https://github.com/piecioshka/super-event-emitter/commit/b09041b91c3cb294e68056639c506532af19c3d3)
+- Change default branch from master to main [`ff29e46`](https://github.com/piecioshka/super-event-emitter/commit/ff29e46b01e76a72f2f90979ae1f39487ec7f079)
+- chore: build before packing with a prepack hook [`bfb24fe`](https://github.com/piecioshka/super-event-emitter/commit/bfb24fef0198ab88f513de588179b9a88bad8c8d)
+- chore: move auto-changelog to the postversion hook [`6db2041`](https://github.com/piecioshka/super-event-emitter/commit/6db20413bd9a509b0de0e19b384dd7aaffd059d6)
+- Rename testing.yml workflow to ci.yml [`af5d336`](https://github.com/piecioshka/super-event-emitter/commit/af5d336832a629b52a2affae1d1a84c93fdf6120)
+
 #### [v5.0.3](https://github.com/piecioshka/super-event-emitter/compare/v5.0.2...v5.0.3)
 
 > 20 January 2025
